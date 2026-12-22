@@ -22,9 +22,9 @@ ${description ? `<meta name="description" content="${echapper(description)}">\n`
 <link rel="stylesheet" href="/style.css">${script ? '\n<script src="/inscription.js" defer></script>' : ""}
 </head>
 <body id="accueil">
+<a class="fdc-bouton fdc-evitement" href="#contenu">Aller au contenu</a>
+<aside class="bandeau" aria-label="Avertissement"><p class="fdc-page"><strong>Projet d'étude : ce concours est fictif.</strong> N'indiquez pas vos vraies coordonnées.</p></aside>
 <header class="fdc-entete">
-  <a class="fdc-bouton fdc-evitement" href="#contenu">Aller au contenu</a>
-  <p class="bandeau"><span class="fdc-page"><strong>Projet d'étude : ce concours est fictif.</strong> N'indiquez pas vos vraies coordonnées.</span></p>
   <div class="fdc-page">
     <a class="fdc-logo fdc-logo--horizontal" href="${accueil ? "#accueil" : "/"}" aria-label="Le Four du Canal, accueil"></a>
     <nav class="fdc-nav" aria-label="Principale"><ul>
@@ -37,7 +37,7 @@ ${description ? `<meta name="description" content="${echapper(description)}">\n`
 <main id="contenu" tabindex="-1">
 ${contenu}
 </main>
-<footer class="fdc-pied"><div class="fdc-page">
+${accueil ? `<div class="fdc-retour"><a href="#accueil"><span aria-hidden="true">↑</span>Haut<span class="fdc-masque"> de page</span></a></div>\n` : ""}<footer class="fdc-pied"><div class="fdc-page">
   <p><strong>Une question sur le concours ?</strong><br>${lienContact} (adresse d'exemple, qui ne reçoit aucun message)</p>
   <p>Le Four du Canal, ${concours.adresse}</p>
   <ul class="fdc-groupe liens-pied">
