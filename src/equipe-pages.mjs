@@ -59,6 +59,7 @@ const MESSAGES = {
   "erreur-notee": ["erreur", "Réception conservée", "Un juré a déjà noté cette tarte."],
   "erreur-tarte": ["erreur", "Inscription conservée", "La tarte est déjà reçue. Annulez d'abord sa réception."],
   "erreur-incomplet": ["erreur", "Notation non close", "Il manque des notes, ou aucune tarte n'est reçue."],
+  "erreur-fini": ["erreur", "Juré conservé", "Il a noté toutes les tartes : ses notes comptent."],
   "erreur-dernier": ["erreur", "Juré conservé", "Il faut au moins un juré présent."],
 };
 const retour = (cle) => (Object.hasOwn(MESSAGES, cle ?? "") ? message(...MESSAGES[cle]) : "");
@@ -167,6 +168,14 @@ export const pageAnnuler = (p) => pageEquipe({
 <a class="fdc-bouton fdc-bouton--second" href="/equipe/participants/${p.id}">Non, la garder</a></div>`,
 });
 
+export const pageDepart = (jure, faites, total) => pageEquipe({
+  titre: `${jure.nom} ne peut pas finir de noter ?`, role: "organisation",
+  contenu: `<p class="fdc-texte">Ce juré a noté ${faites} tartes sur ${total}. S'il part maintenant, aucune de ses notes ne comptera : toutes les tartes doivent être jugées par les mêmes personnes.</p>
+<p class="fdc-texte">Ses notes restent enregistrées. Vous pourrez le déclarer de nouveau présent avant la clôture.</p>
+<div class="fdc-groupe">${bouton("/equipe/absence", "Oui, le déclarer absent", "danger", { jure: jure.id, absent: "oui", confirme: "oui" })}
+<a class="fdc-bouton fdc-bouton--second" href="/equipe/classement">Non, garder ses notes</a></div>`,
+});
+
 export const pageExemples = (nb) => pageEquipe({
   titre: "Remettre les exemples à zéro ?", role: "organisation",
   contenu: `<div class="fdc-message fdc-message--attention"><p>Toutes les inscriptions (${nb}), les tartes et les notes seront effacées, puis remplacées par huit participants inventés. Cette action est définitive.</p></div>
@@ -174,12 +183,19 @@ export const pageExemples = (nb) => pageEquipe({
 <a class="fdc-bouton fdc-bouton--second" href="/equipe/participants">Non, ne rien changer</a></div>`,
 });
 
+const detailNotes = (t, presents) => `<details class="fdc-depliant detail-notes"><summary>Notes des jurés<span class="fdc-masque"> pour la tarte n° ${t.tarte_numero}</span></summary><ul>
+${jures.filter((j) => t.notes[j.id]).map((j) => {
+  const n = t.notes[j.id];
+  return `<li><strong>${j.nom} : ${nombre(totalJure(n))} sur 20</strong>${presents.includes(j.id) ? "" : " (juré absent, non compté)"}<br>${criteres.map((c) => `${c.nom} ${nombre(n[c.id])}`).join(", ")}<br>« ${e(n.avis)} »</li>`;
+}).join("\n")}
+</ul></details>`;
+
 export function pageClassement({ tartes, etat, presents, resultat, ok }) {
   const { completes, incompletes } = resultat;
   const suivi = jures.map((j) => {
     const absent = !presents.includes(j.id);
     const faites = tartes.filter((t) => t.notes[j.id]).length;
-    return `<tr><th scope="row">${j.nom}</th><td>${faites} sur ${tartes.length} ${absent ? etiquette("Absent") : etiquette(faites === tartes.length && faites ? "Terminé" : "En cours", faites === tartes.length && faites > 0)}</td>${etat.close ? "" : `<td>${bouton("/equipe/absence", `${absent ? "Déclarer présent" : "Déclarer absent"}<span class="fdc-masque"> : ${j.nom}</span>`, "second", { jure: j.id, absent: absent ? "non" : "oui" })}</td>`}</tr>`;
+    return `<tr><th scope="row">${j.nom}</th><td>${faites} sur ${tartes.length} ${absent ? etiquette("Absent") : etiquette(faites === tartes.length && faites ? "Terminé" : "En cours", faites === tartes.length && faites > 0)}</td>${etat.close ? "" : `<td>${!absent && faites && faites === tartes.length ? "Présent" : bouton("/equipe/absence", `${absent ? "Déclarer présent" : "Déclarer absent"}<span class="fdc-masque"> : ${j.nom}</span>`, "second", { jure: j.id, absent: absent ? "non" : "oui" })}</td>`}</tr>`;
   });
   const manque = incompletes.reduce((s, t) => s + presents.filter((j) => !t.notes[j]).length, 0);
   return pageEquipe({
@@ -188,7 +204,7 @@ export function pageClassement({ tartes, etat, presents, resultat, ok }) {
 ${etat.close ? `<p>${etiquette("Définitif", true)} La notation est close.</p>`
   : `<p><span class="fdc-etiquette fdc-etiquette--a-confirmer">Provisoire</span> ${!tartes.length ? "Aucune tarte n'est encore reçue." : manque ? `Il manque ${pluriel(manque, "note", "notes")} de juré pour ${pluriel(incompletes.length, "tarte", "tartes")}.` : "Toutes les notes sont là : vous pouvez clore la notation."}</p>`}
 ${completes.length ? `<ol class="fdc-classement">
-${completes.map((t) => `<li><span class="fdc-rang${t.rang === 1 ? " fdc-rang--premier" : ""}"><span class="fdc-masque">Rang </span>${t.rang}</span><span><strong>${e(t.prenom)} ${e(t.nom)}</strong>${t.exAequo ? ", ex æquo" : ""}<br>N° ${t.tarte_numero}, ${e(t.tarte_nom)}${t.departageAuGout ? `<br><span class="fdc-aide">Départagé au goût : ${nombre(t.moyennes.gout)} sur 8</span>` : ""}</span><span class="fdc-nombre"><span class="fdc-masque">Note : </span>${nombre(t.moyenne)} sur 20</span></li>`).join("\n")}
+${completes.map((t) => `<li><span class="fdc-rang${t.rang === 1 ? " fdc-rang--premier" : ""}"><span class="fdc-masque">Rang </span>${t.rang}</span><span><strong>${e(t.prenom)} ${e(t.nom)}</strong>${t.exAequo ? ", ex æquo" : ""}<br>N° ${t.tarte_numero}, ${e(t.tarte_nom)}${t.departageAuGout ? `<br><span class="fdc-aide">Départagé au goût : ${nombre(t.moyennes.gout)} sur 8</span>` : ""}</span><span class="fdc-nombre"><span class="fdc-masque">Note : </span>${nombre(t.moyenne)} sur 20</span>${detailNotes(t, presents)}</li>`).join("\n")}
 </ol>` : tartes.length ? "<p>Aucune tarte n'a encore toutes ses notes.</p>" : ""}
 ${incompletes.length ? `<section class="fdc-pile"><h2 class="titre-2">Pas encore classées</h2><ul class="liste">${incompletes.map((t) => `<li>N° ${t.tarte_numero}, ${e(t.tarte_nom)} : attend ${presents.filter((j) => !t.notes[j]).map(nomJure).join(", ")}</li>`).join("")}</ul></section>` : ""}
 <section class="fdc-pile"><h2 class="titre-2">Avancement du jury</h2>

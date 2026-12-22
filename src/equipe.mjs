@@ -110,11 +110,16 @@ async function organisation(methode, chemin, url, formulaire) {
     await base.rouvrir(pool());
     return aller("/equipe/classement?ok=rouverte");
   }
-  if (chemin === "/absence" && post) {
-    const jure = jures.find((j) => j.id === formulaire.get("jure"));
+  if (chemin === "/absence") {
+    const jure = jures.find((j) => j.id === (post ? formulaire : url.searchParams).get("jure"));
     if (!jure) return introuvable(role);
-    const r = await base.changerAbsence(pool(), jure.id, formulaire.get("absent") === "oui");
-    return aller(`/equipe/classement?ok=${["close", "dernier"].includes(r) ? `erreur-${r}` : r}`);
+    if (!post) {
+      const tartes = await base.lireTartesNotees(pool());
+      return html(pages.pageDepart(jure, tartes.filter((t) => t.notes[jure.id]).length, tartes.length));
+    }
+    const r = await base.changerAbsence(pool(), jure.id, formulaire.get("absent") === "oui", formulaire.get("confirme") === "oui");
+    if (r === "confirmer") return aller(`/equipe/absence?jure=${jure.id}`);
+    return aller(`/equipe/classement?ok=${["close", "dernier", "fini"].includes(r) ? `erreur-${r}` : r}`);
   }
   if (chemin === "/exemples") {
     if (!post) return html(pages.pageExemples((await base.listerParticipants(pool())).length));

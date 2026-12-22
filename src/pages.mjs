@@ -158,7 +158,7 @@ export const reglement = () => simple("Règlement du concours", `<ol class="fdc-
 <tbody>
 ${criteres.map((c) => `<tr><th scope="row">${c.nom}</th><td class="fdc-nombre">${c.bareme}</td><td>${c.aide}</td></tr>`).join("\n")}
 </tbody></table></div>
-<p class="fdc-texte">La note finale est la moyenne des trois jurés. En cas d'égalité, la meilleure moyenne en goût l'emporte. Si l'égalité demeure, les participants sont ex æquo. Si un juré est absent, la moyenne se fait sur les autres jurés, pour toutes les tartes.</p>
+<p class="fdc-texte">La note finale est la moyenne des trois jurés. En cas d'égalité, la meilleure moyenne en goût l'emporte. Si l'égalité demeure, les participants sont ex æquo. Si un juré est absent ou part avant d'avoir tout noté, la moyenne se fait sur les autres jurés, pour toutes les tartes.</p>
 <p><a class="fdc-lien fdc-lien--seul" href="/#inscription">Aller à l'inscription</a></p>`);
 
 export const mentions = () => simple("Mentions légales et données", `<section class="fdc-pile fdc-texte" id="mentions">

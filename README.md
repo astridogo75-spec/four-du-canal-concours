@@ -19,7 +19,7 @@ Quatre codes personnels : un pour l'organisation, un par juré.
 
 - **Organisation** : liste et recherche, correction ou annulation d'une inscription, réception des tartes, absence d'un juré, clôture, classement, fiches à imprimer.
 - **Jury** : chaque juré note les tartes par demi-point et écrit un avis. Il ne voit ni le nom du participant, ni les notes des autres, ni le classement. Ces informations ne sont pas envoyées à son navigateur.
-- **Calcul** : total de chaque juré sur 20, puis moyenne des jurés présents. À égalité, la meilleure moyenne en goût passe devant ; sinon, les participants sont ex æquo. La comparaison se fait sur les valeurs exactes, avant l'arrondi à deux décimales.
+- **Calcul** : total de chaque juré sur 20, puis moyenne des jurés présents. Un juré qui part avant d'avoir tout noté ne compte pas ; un juré qui a tout noté ne peut plus être déclaré absent. Le détail par juré s'ouvre sous chaque tarte du classement. À égalité, la meilleure moyenne en goût passe devant ; sinon, les participants sont ex æquo. La comparaison se fait sur les valeurs exactes, avant l'arrondi à deux décimales.
 - **Clôture** : refusée tant qu'il manque une note. Ensuite, plus aucune note ne change, sauf réouverture.
 - **Démonstration** : « Remettre les exemples à zéro » remplace tout par huit participants inventés.
 

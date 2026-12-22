@@ -121,13 +121,25 @@ test("clôture refusée s'il manque des notes, puis tout est verrouillé jusqu'�
 
 test("un juré absent ne bloque plus la clôture, le dernier présent est gardé", options, async () => {
   for (const jure of ["vasseur", "benali"]) for (const n of [13, 19]) await aller(jure, `/tartes/${n}`, notes);
-  assert.match((await aller("organisation", "/absence", { jure: "orsini", absent: "oui" })).vers, /ok=absent/);
+  assert.equal((await aller("organisation", "/absence", { jure: "orsini", absent: "oui" })).vers, "/equipe/absence?jure=orsini");
+  assert.match((await aller("organisation", "/absence?jure=orsini")).texte, /a noté 4 tartes sur 6/);
+  assert.match((await aller("organisation", "/absence", { jure: "orsini", absent: "oui", confirme: "oui" })).vers, /ok=absent/);
+  assert.match((await aller("organisation", "/absence", { jure: "vasseur", absent: "oui", confirme: "oui" })).vers, /erreur-fini/);
   assert.equal((await aller("orsini", "/tartes/13", notes)).vers, "/equipe/tartes");
   assert.equal(await compter("notes"), 16);
-  await aller("organisation", "/absence", { jure: "benali", absent: "oui" });
-  assert.match((await aller("organisation", "/absence", { jure: "vasseur", absent: "oui" })).vers, /erreur-dernier/);
-  await aller("organisation", "/absence", { jure: "benali", absent: "non" });
   assert.match((await aller("organisation", "/cloture", {})).vers, /ok=close/);
+});
+
+test("le dernier juré présent ne peut pas être déclaré absent", options, async () => {
+  await pool.query("DELETE FROM notes");
+  for (const jure of ["vasseur", "benali"]) assert.match((await aller("organisation", "/absence", { jure, absent: "oui" })).vers, /ok=absent/);
+  assert.match((await aller("organisation", "/absence", { jure: "orsini", absent: "oui" })).vers, /erreur-dernier/);
+});
+
+test("le classement montre à l'organisation les notes de chaque juré", options, async () => {
+  const { texte } = await aller("organisation", "/classement");
+  assert.match(texte, /Malik Benali.{1,3}: 16,5.sur.20/);
+  assert.match(texte, /Le bord pourrait être plus régulier/);
 });
 
 test("clôture et note envoyées ensemble : jamais de note après la clôture", options, async () => {

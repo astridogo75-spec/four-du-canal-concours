@@ -42,6 +42,11 @@ main:focus,#resume:focus{outline:none}
 @media (forced-colors:active){.etapes li::before{border:var(--trait) solid CanvasText}}
 @media print{.zone-inscription,.arche{display:none}}
 /* Espace équipe */
+.detail-notes{flex:1 0 100%;border:0}
+.detail-notes summary{color:var(--canal);padding-block:var(--esp-2)}
+.detail-notes ul{padding:var(--esp-2) 0 0 var(--esp-5)}
+.detail-notes li{display:list-item;padding:0;border:0}
+.detail-notes li+li{margin-top:var(--esp-3)}
 .qui{margin:0}
 .bouton-lien{border:0;padding:0;background:none;cursor:pointer}
 .recherche{display:flex;flex-wrap:wrap;gap:var(--esp-3);align-items:end;max-width:var(--largeur-texte)}

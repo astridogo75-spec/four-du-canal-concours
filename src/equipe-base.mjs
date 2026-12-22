@@ -76,11 +76,18 @@ export async function lireTartesNotees(pool) {
   return tartes.map((t) => ({ ...t, notes: Object.fromEntries(notes.filter((n) => n.inscription_id === t.id).map((n) => [n.jure, n])) }));
 }
 
-export const changerAbsence = (pool, jure, absent) =>
+// Un juré qui a tout noté était là. S'il a noté une partie des tartes, son départ se confirme.
+export const changerAbsence = (pool, jure, absent, confirme) =>
   transaction(pool, async (client) => {
     const etat = await lireEtat(client, "FOR UPDATE");
     if (etat.close) return "close";
     const absents = new Set(etat.jures_absents);
+    if (absent) {
+      const { rows } = await client.query(
+        "SELECT count(*)::int AS tartes, count(n.jure)::int AS notees FROM inscriptions i LEFT JOIN notes n ON n.inscription_id = i.id AND n.jure = $1 WHERE i.tarte_numero IS NOT NULL", [jure]);
+      if (rows[0].notees && rows[0].notees === rows[0].tartes) return "fini";
+      if (rows[0].notees && !confirme) return "confirmer";
+    }
     if (absent) absents.add(jure);
     else absents.delete(jure);
     if (absents.size === jures.length) return "dernier";
