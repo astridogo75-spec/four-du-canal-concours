@@ -1,8 +1,7 @@
 // Ces tests vident la table : ils demandent une base de test dédiée, dans TEST_DB_URL.
 import test, { after, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { getDatabase } from "@netlify/database";
+import { preparerBase } from "./preparer-base.mjs";
 import { FORMAT_NUMERO, inscrire, numeroExiste, placesRestantes } from "../src/inscriptions.mjs";
 
 const url = process.env.TEST_DB_URL;
@@ -12,9 +11,7 @@ let pool;
 
 if (url) {
   before(async () => {
-    pool = getDatabase({ connectionString: url }).pool;
-    await pool.query("DROP TABLE IF EXISTS inscriptions");
-    await pool.query(await readFile("netlify/database/migrations/20261222160000_creer_inscriptions.sql", "utf8"));
+    pool = await preparerBase(url);
   });
   beforeEach(() => pool.query("DELETE FROM inscriptions"));
   after(() => pool.end());

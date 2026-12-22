@@ -13,7 +13,7 @@ const LIBELLES = {
 const erreurDe = (id, erreurs) =>
   erreurs[id] ? `<span class="fdc-erreur" id="${id}-erreur">Erreur : ${echapper(erreurs[id])}</span>` : "";
 
-function champ(id, valeurs, erreurs, { type = "text", remplissage, aide = "", facultatif = false }) {
+export function champ(id, valeurs, erreurs, { type = "text", remplissage, aide = "", facultatif = false }) {
   const decrit = [aide && `${id}-aide`, erreurs[id] && `${id}-erreur`].filter(Boolean).join(" ");
   return `<div class="fdc-champ">
   <label class="fdc-libelle" for="${id}">${LIBELLES[id]}${facultatif ? " (facultatif)" : ""}</label>
@@ -29,20 +29,20 @@ function caseACocher(id, texte, valeurs, erreurs) {
 </div>`;
 }
 
-export function resumeErreurs(erreurs) {
+export function resumeErreurs(erreurs, libelles = LIBELLES) {
   const liste = Object.entries(erreurs);
   if (!liste.length) return "";
   return `<div class="fdc-message fdc-message--erreur" id="resume" role="alert" tabindex="-1" autofocus aria-labelledby="resume-titre">
   <h2 class="titre-3" id="resume-titre">${liste.length === 1 ? "1 réponse à corriger" : `${liste.length} réponses à corriger`}</h2>
   <ul>
-${liste.map(([id, m]) => `    <li><a class="fdc-lien" href="#${id}">${LIBELLES[id]} : ${echapper(m)}</a></li>`).join("\n")}
+${liste.map(([id, m]) => `    <li><a class="fdc-lien" href="#${id}">${libelles[id]} : ${echapper(m)}</a></li>`).join("\n")}
   </ul>
 </div>`;
 }
 
 // novalidate : c'est le serveur qui vérifie, avec nos messages, sans JavaScript.
 export function formulaire(valeurs = VIDE, erreurs = {}) {
-  return `<form id="formulaire" action="/inscription" method="post" novalidate>
+  return `<form id="formulaire" data-envoi action="/inscription" method="post" novalidate>
 <p class="fdc-aide">Toutes les réponses sont obligatoires, sauf le téléphone.</p>
 ${champ("prenom", valeurs, erreurs, { remplissage: "given-name" })}
 ${champ("nom", valeurs, erreurs, { remplissage: "family-name" })}

@@ -11,3 +11,16 @@ export const concours = {
   // Un mois après le concours, les inscriptions sont effacées.
   effacement: new Date("2027-02-09T00:00:00+01:00"),
 };
+
+export const jures = [
+  { id: "vasseur", nom: "Claire Vasseur", role: "cheffe pâtissière du Four du Canal" },
+  { id: "benali", nom: "Malik Benali", role: "boulanger" },
+  { id: "orsini", nom: "Jeanne Orsini", role: "professeure de cuisine" },
+];
+
+export const criteres = [
+  { id: "gout", nom: "Goût", bareme: 8, aide: "Équilibre des saveurs et du sucre" },
+  { id: "cuisson", nom: "Cuisson et texture", bareme: 5, aide: "Pâte cuite, garniture qui se tient" },
+  { id: "presentation", nom: "Présentation", bareme: 4, aide: "Soin, régularité, envie de goûter" },
+  { id: "originalite", nom: "Originalité", bareme: 3, aide: "Idée personnelle, association réussie" },
+];

@@ -19,16 +19,18 @@ let affichee = location.pathname;
 // Envoi sans quitter la page : si la connexion coupe, les réponses restent affichées.
 document.addEventListener("submit", async (evenement) => {
   const form = evenement.target;
-  if (form.id !== "formulaire") return;
+  if (!form.matches("[data-envoi]")) return;
   evenement.preventDefault();
   const bouton = form.querySelector("button");
-  const zone = form.querySelector("#envoi-message");
+  const libelle = bouton.textContent;
+  const zone = form.querySelector("#envoi-message, .envoi-message");
   if (bouton.getAttribute("aria-disabled")) return;
   bouton.setAttribute("aria-disabled", "true");
   bouton.textContent = "Envoi en cours…";
   zone.textContent = "";
   try {
     const reponse = await fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)) });
+    if (reponse.status === 401) throw new Error("acces");
     if (reponse.redirected) return location.assign(reponse.url);
     const recue = new DOMParser().parseFromString(await reponse.text(), "text/html");
     if (!recue.querySelector("main")) throw new Error("réponse inattendue");
@@ -38,10 +40,13 @@ document.addEventListener("submit", async (evenement) => {
     document.body.replaceWith(recue.body);
     scrollTo(0, 0);
     (document.querySelector("#resume") ?? document.querySelector("main")).focus();
-  } catch {
-    zone.innerHTML = '<div class="fdc-message fdc-message--erreur"><p><strong>L\'envoi n\'a pas abouti.</strong> Vérifiez votre connexion, puis renvoyez le formulaire. Vos réponses sont toujours là.</p></div>';
+  } catch (erreur) {
+    const aide = erreur.message === "acces"
+      ? 'Votre accès est terminé. <a href="/equipe" target="_blank">Entrez de nouveau votre code (nouvel onglet)</a>, puis renvoyez ce formulaire.'
+      : "Vérifiez votre connexion, puis renvoyez le formulaire.";
+    zone.innerHTML = `<div class="fdc-message fdc-message--erreur"><p><strong>L'envoi n'a pas abouti.</strong> ${aide} Vos réponses sont toujours là.</p></div>`;
     bouton.removeAttribute("aria-disabled");
-    bouton.textContent = "Renvoyer mon inscription";
+    bouton.textContent = libelle;
   }
 });
 

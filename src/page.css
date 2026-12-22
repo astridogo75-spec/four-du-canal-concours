@@ -41,3 +41,32 @@ main:focus,#resume:focus{outline:none}
 }
 @media (forced-colors:active){.etapes li::before{border:var(--trait) solid CanvasText}}
 @media print{.zone-inscription,.arche{display:none}}
+/* Espace équipe */
+.qui{margin:0}
+.bouton-lien{border:0;padding:0;background:none;cursor:pointer}
+.recherche{display:flex;flex-wrap:wrap;gap:var(--esp-3);align-items:end;max-width:var(--largeur-texte)}
+.recherche>div{flex:1 1 14rem}
+.recherche>*{margin-top:0}
+.fdc-pile>section+section,.fdc-pile>*+section{margin-top:var(--esp-7)}
+.zone-exemples{padding-top:var(--esp-5);border-top:var(--trait) solid var(--filet)}
+.tartes{list-style:none;max-width:var(--largeur-texte)}
+.tartes a{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-4);align-items:center;padding-block:var(--esp-3);border-bottom:var(--trait) solid var(--filet);color:var(--encre);text-decoration:none}
+.tartes a:hover .tarte-nom{text-decoration:underline;text-underline-offset:.2em}
+.tarte-nom{flex:1 1 8rem;font-weight:600}
+.moyennes{max-width:var(--largeur-texte)}
+.moyennes>div{display:flex;justify-content:space-between;gap:var(--esp-4);padding-block:var(--esp-2);border-bottom:var(--trait) solid var(--filet)}
+.moyennes dd,.total{font-variant-numeric:tabular-nums}
+.moyennes .somme{font-weight:700}
+blockquote{max-width:var(--largeur-texte);margin:var(--esp-4) 0 0;padding-left:var(--esp-4);border-left:var(--trait-focus) solid var(--canal);white-space:pre-line}
+.fiche{max-width:var(--largeur-texte);padding:var(--esp-5);border:var(--trait) solid var(--contour);border-radius:var(--rayon-controle);background:var(--surface)}
+@media print{
+.bandeau,.fdc-entete,.sans-impression{display:none}
+.page-simple:has(.fiche) h1,.page-simple:has(.fiche) .qui{display:none}
+.fiche{break-after:page;break-inside:avoid;border:0;padding:0}
+.fiche:last-child{break-after:auto}
+}
+.nav-equipe ul{column-gap:var(--esp-3)}
+@media (min-width:48em){.nav-equipe ul{column-gap:var(--esp-5)}}
+.fdc-tableau td form{margin:0}
+.fdc-tableau td form .fdc-bouton{margin:0;padding-inline:var(--esp-3);overflow-wrap:normal;hyphens:none}
+@media (max-width:30em){.fdc-tableau th,.fdc-tableau td{padding-inline:var(--esp-2)}}

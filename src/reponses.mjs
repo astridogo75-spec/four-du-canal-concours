@@ -1,26 +1,12 @@
-import { getDatabase } from "@netlify/database";
 import { concours } from "./concours.mjs";
 import { lireReponses, verifier } from "./validation.mjs";
 import { inscrire, numeroExiste, placesRestantes } from "./inscriptions.mjs";
+import { pool } from "./base.mjs";
+import { html } from "./reponse-html.mjs";
 import { complet, ferme } from "./formulaire.mjs";
 import { introuvable, pageConfirmation, pageFormulaire, pageMessage, pagePanne } from "./pages.mjs";
 
-let base;
-const pool = () => (base ??= getDatabase()).pool;
 const estFerme = () => Date.now() >= concours.fermeture.getTime();
-
-const html = (corps, status = 200) =>
-  new Response(corps, {
-    status,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "Content-Security-Policy":
-        "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
 
 export async function recevoirInscription(requete) {
   if (requete.method !== "POST") return Response.redirect(new URL("/#inscription", requete.url), 303);

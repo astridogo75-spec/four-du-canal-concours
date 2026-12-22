@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 
 // Sans 0, O, 1, I ni L, pour que le numéro se recopie sans erreur.
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-const VERROU = 20270109;
+export const VERROU = 20270109;
 
 export const FORMAT_NUMERO = /^FDC-[2-9A-HJKMNP-Z]{6}$/;
 
@@ -53,6 +53,7 @@ export async function inscrire(pool, r, total) {
 }
 
 export async function effacerTout(pool) {
+  await pool.query("DELETE FROM essais");
   const { rowCount } = await pool.query("DELETE FROM inscriptions");
   return rowCount;
 }

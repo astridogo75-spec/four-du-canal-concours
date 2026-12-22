@@ -1,4 +1,4 @@
-import { concours } from "./concours.mjs";
+import { concours, criteres, jures } from "./concours.mjs";
 import { page, echapper, lienContact } from "./gabarit.mjs";
 import { formulaire, resumeErreurs } from "./formulaire.mjs";
 
@@ -146,22 +146,19 @@ export const reglement = () => simple("Règlement du concours", `<ol class="fdc-
   <li>La tarte est déposée le ${concours.date}, ${concours.depot}, à la pâtisserie.</li>
   <li>Une fiche indique le nom de la tarte, ses ingrédients et ses allergènes. Sans cette fiche, la tarte n'est pas goûtée.</li>
   <li>Le jury goûte les tartes sans connaître leur auteur. Les résultats sont annoncés à ${concours.resultats}.</li>
-  <li>La tarte gagnante est vendue pendant une semaine en boutique, au nom de son auteur et avec son accord.</li>
+  <li>La tarte gagnante est vendue pendant une semaine en boutique, au nom de son auteur et avec son accord. Si deux tartes gagnent ex æquo, elles sont vendues l'une après l'autre.</li>
   <li>Chaque participant reçoit l'avis écrit du jury.</li>
   <li>Un participant peut annuler jusqu'à la veille du concours en contactant la pâtisserie.</li>
 </ol>
 <h2 class="titre-2" id="jury">Jury et barème</h2>
-<p class="fdc-texte">Trois jurés notent chaque tarte sur 20 : Claire Vasseur, cheffe pâtissière du Four du Canal ; Malik Benali, boulanger ; Jeanne Orsini, professeure de cuisine.</p>
+<p class="fdc-texte">Trois jurés notent chaque tarte sur 20, par demi-point : ${jures.map((j) => `${j.nom}, ${j.role}`).join(" ; ")}.</p>
 <div class="fdc-defile fdc-texte" tabindex="0" role="region" aria-labelledby="bareme">
 <table class="fdc-tableau"><caption id="bareme">Barème sur 20 points</caption>
 <thead><tr><th scope="col">Critère</th><th scope="col" class="fdc-nombre">Points</th><th scope="col">Ce que le jury regarde</th></tr></thead>
 <tbody>
-<tr><th scope="row">Goût</th><td class="fdc-nombre">8</td><td>Équilibre des saveurs et du sucre</td></tr>
-<tr><th scope="row">Cuisson et texture</th><td class="fdc-nombre">5</td><td>Pâte cuite, garniture qui se tient</td></tr>
-<tr><th scope="row">Présentation</th><td class="fdc-nombre">4</td><td>Soin, régularité, envie de goûter</td></tr>
-<tr><th scope="row">Originalité</th><td class="fdc-nombre">3</td><td>Idée personnelle, association réussie</td></tr>
+${criteres.map((c) => `<tr><th scope="row">${c.nom}</th><td class="fdc-nombre">${c.bareme}</td><td>${c.aide}</td></tr>`).join("\n")}
 </tbody></table></div>
-<p class="fdc-texte">La note finale est la moyenne des trois jurés. En cas d'égalité, la meilleure moyenne en goût l'emporte. Si l'égalité demeure, les participants sont ex æquo.</p>
+<p class="fdc-texte">La note finale est la moyenne des trois jurés. En cas d'égalité, la meilleure moyenne en goût l'emporte. Si l'égalité demeure, les participants sont ex æquo. Si un juré est absent, la moyenne se fait sur les autres jurés, pour toutes les tartes.</p>
 <p><a class="fdc-lien fdc-lien--seul" href="/#inscription">Aller à l'inscription</a></p>`);
 
 export const mentions = () => simple("Mentions légales et données", `<section class="fdc-pile fdc-texte" id="mentions">
@@ -174,9 +171,9 @@ export const mentions = () => simple("Mentions légales et données", `<section 
 <h2 class="titre-2">Vos données</h2>
 <p>Le concours étant fictif, inscrivez uniquement des personnes et des adresses inventées.</p>
 <ul class="liste">
-  <li><strong>Ce qui est enregistré :</strong> prénom, nom, adresse e-mail, téléphone si vous le donnez, date d'inscription.</li>
+  <li><strong>Ce qui est enregistré :</strong> prénom, nom, adresse e-mail, téléphone si vous le donnez, date d'inscription. Le jour du concours : nom, ingrédients et allergènes de la tarte, notes et avis du jury.</li>
   <li><strong>Pourquoi :</strong> organiser le concours et vous joindre. L'inscription repose sur votre participation au concours.</li>
-  <li><strong>Qui les voit :</strong> l'équipe de la pâtisserie. Netlify les héberge, sans doute aux États-Unis.</li>
+  <li><strong>Qui les voit :</strong> l'équipe de la pâtisserie. Les jurés voient la tarte, jamais votre nom. Netlify les héberge, sans doute aux États-Unis.</li>
   <li><strong>Combien de temps :</strong> elles sont effacées un mois après le concours, début février 2027.</li>
   <li><strong>Vos droits :</strong> vous pouvez les consulter, les corriger ou les supprimer en écrivant à ${lienContact} avec votre numéro. En cas de désaccord, vous pouvez saisir la <a class="fdc-lien" href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</li>
 </ul>

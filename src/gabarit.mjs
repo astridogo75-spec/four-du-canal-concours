@@ -9,9 +9,7 @@ const typographie = (html) =>
 
 export const lienContact = `<a class="fdc-lien" href="mailto:${concours.contact}">${concours.contact}</a>`;
 
-export function page({ titre, description = "", contenu, script = false, accueil = false }) {
-  const base = accueil ? "" : "/";
-  return typographie(`<!doctype html>
+export const document = ({ titre, description = "", scripts = [], corps }) => typographie(`<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -19,10 +17,17 @@ export function page({ titre, description = "", contenu, script = false, accueil
 <title>${echapper(titre)}</title>
 ${description ? `<meta name="description" content="${echapper(description)}">\n` : ""}<meta name="robots" content="noindex">
 <link rel="icon" href="/logo/symbole-clair.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">${script ? '\n<script src="/inscription.js" defer></script>' : ""}
+<link rel="stylesheet" href="/style.css">${scripts.map((nom) => `\n<script src="/${nom}.js" defer></script>`).join("")}
 </head>
 <body id="accueil">
-<a class="fdc-bouton fdc-evitement" href="#contenu">Aller au contenu</a>
+${corps}
+</body>
+</html>
+`);
+
+export function page({ titre, description = "", contenu, script = false, accueil = false }) {
+  const base = accueil ? "" : "/";
+  return document({ titre, description, scripts: script ? ["inscription"] : [], corps: `<a class="fdc-bouton fdc-evitement" href="#contenu">Aller au contenu</a>
 <aside class="bandeau" aria-label="Avertissement"><p class="fdc-page"><strong>Projet d'étude : ce concours est fictif.</strong> N'indiquez pas vos vraies coordonnées.</p></aside>
 <header class="fdc-entete">
   <div class="fdc-page">
@@ -46,8 +51,5 @@ ${accueil ? `<div class="fdc-retour"><a href="#accueil"><span aria-hidden="true"
     <li><a class="fdc-lien fdc-lien--seul" href="/mentions#donnees">Vos données</a></li>
     <li><a class="fdc-lien fdc-lien--seul" href="/mentions#accessibilite">Accessibilité</a></li>
   </ul>
-</div></footer>
-</body>
-</html>
-`);
+</div></footer>` });
 }
