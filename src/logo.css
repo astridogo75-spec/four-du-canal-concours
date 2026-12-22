@@ -1,0 +1,8 @@
+:root{--fdc-logo-main:url("/logo/logo-principal-clair.svg");--fdc-logo-wide:url("/logo/logo-horizontal-clair.svg");--fdc-logo-icon:url("/logo/symbole-clair.svg")}
+@media(prefers-color-scheme:dark){:root{--fdc-logo-main:url("/logo/logo-principal-sombre.svg");--fdc-logo-wide:url("/logo/logo-horizontal-sombre.svg");--fdc-logo-icon:url("/logo/symbole-sombre.svg")}}
+@media(prefers-contrast:more){:root{--fdc-logo-main:url("/logo/logo-principal-noir.svg");--fdc-logo-wide:url("/logo/logo-horizontal-noir.svg");--fdc-logo-icon:url("/logo/symbole-noir.svg")}}
+@media(prefers-contrast:more) and (prefers-color-scheme:dark){:root{--fdc-logo-main:url("/logo/logo-principal-blanc.svg");--fdc-logo-wide:url("/logo/logo-horizontal-blanc.svg");--fdc-logo-icon:url("/logo/symbole-blanc.svg")}}
+:root[data-theme="clair"]{--fdc-logo-main:url("/logo/logo-principal-clair.svg");--fdc-logo-wide:url("/logo/logo-horizontal-clair.svg");--fdc-logo-icon:url("/logo/symbole-clair.svg")}
+:root[data-theme="sombre"]{--fdc-logo-main:url("/logo/logo-principal-sombre.svg");--fdc-logo-wide:url("/logo/logo-horizontal-sombre.svg");--fdc-logo-icon:url("/logo/symbole-sombre.svg")}
+:root[data-theme="contraste"]{--fdc-logo-main:url("/logo/logo-principal-noir.svg");--fdc-logo-wide:url("/logo/logo-horizontal-noir.svg");--fdc-logo-icon:url("/logo/symbole-noir.svg")}
+:root[data-theme="contraste-sombre"]{--fdc-logo-main:url("/logo/logo-principal-blanc.svg");--fdc-logo-wide:url("/logo/logo-horizontal-blanc.svg");--fdc-logo-icon:url("/logo/symbole-blanc.svg")}
